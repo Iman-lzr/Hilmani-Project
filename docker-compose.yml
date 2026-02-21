@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.4
+    container_name: keycloak-ent
+    command: start-dev
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+
+  auth-service:
+    build: .
+    container_name: ent-auth-service
+    ports:
+      - "8000:8000"
+    environment:
+      KEYCLOAK_SERVER_URL: http://keycloak:8080
+      KEYCLOAK_REALM: est-sale
+      KEYCLOAK_CLIENT_ID: ent-backend
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+    depends_on:
+      - keycloak
+    volumes:
+      - ./app:/app/app  # Pour le développement (reload automatique)
